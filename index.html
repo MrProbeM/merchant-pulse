@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Merchant Pulse: Create, score and publish merchant surveys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d2440; --navy2:#123058; --ink:#16233a; --muted:#5b6b84; --line:#dde4ee;
+  --bg:#f4f6fa; --card:#ffffff; --teal:#0e7c6b; --teal-d:#0a5f52; --teal-soft:#e6f4f0;
+  --amber:#b7791f; --amber-soft:#fdf3e0; --red:#b3261e; --red-soft:#fdecea;
+  --blue-soft:#e8eef8; --radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans","Noto Sans Bengali",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+.bn{font-family:"Noto Sans Bengali","Public Sans",sans-serif}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+input,select,textarea{font-family:inherit;min-height:40px;font-size:15px}
+a{color:var(--teal-d)}
+/* ---------- Header ---------- */
+header.topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(13,36,64,.25)}
+.topbar-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px;letter-spacing:.2px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--teal);display:flex;align-items:center;justify-content:center;flex:none}
+.brand small{display:block;font-weight:500;font-size:11px;color:#a9bedd;letter-spacing:.4px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.env-pill{background:var(--navy2);border:1px solid #2c4a78;color:#cfe0f5;font-size:12px;padding:5px 10px;border-radius:999px}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:13px;color:#e7eef9}
+.avatar{width:30px;height:30px;border-radius:50%;background:#e8b13c;color:#3a2a00;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+/* progress */
+.progress-wrap{background:#fff;border-bottom:1px solid var(--line)}
+.progress-in{max-width:1320px;margin:0 auto;padding:10px 18px 12px}
+.progress-meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.progress-meta b{color:var(--ink)}
+.progress-track{height:8px;background:#e6ebf2;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),#17a589);border-radius:99px;transition:width .45s ease;width:8%}
+/* ---------- Layout ---------- */
+.shell{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:248px 1fr;gap:20px;padding:20px 18px 60px;align-items:start}
+nav.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;position:sticky;top:118px}
+nav.steps h3{margin:6px 8px 8px;font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
+.step-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:10px 9px;font-size:14px;font-weight:600;color:var(--ink);min-height:44px}
+.step-btn:hover{background:#f0f4f9}
+.step-btn.active{background:var(--teal-soft);color:var(--teal-d)}
+.step-btn .num{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid #c3cfdf;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;background:#fff}
+.step-btn.active .num{border-color:var(--teal);background:var(--teal);color:#fff}
+.step-btn.done .num{border-color:var(--teal);background:var(--teal);color:#fff}
+.step-btn .sub{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.nav-note{margin:12px 8px 4px;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+main{min-width:0}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- Generic ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:21px}
+.card h3{margin:0 0 6px;font-size:16px}
+.lede{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:14px;padding:9px 16px;min-height:42px;text-decoration:none}
+.btn:hover{border-color:#b9c7da;background:#f7fafc}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:36px;padding:6px 12px;font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tag.merchant{background:var(--teal-soft);color:var(--teal-d)}
+.tag.agent{background:#efe7fb;color:#5b3a9e}
+.tag.type{background:#eef2f7;color:#43536d}
+.tag.req{background:var(--red-soft);color:var(--red)}
+.tag.opt{background:#eef2f7;color:var(--muted)}
+.tag.live{background:#e3f5e9;color:#146c2e}
+.tag.draft{background:var(--amber-soft);color:var(--amber)}
+.tag.closed{background:#eceff3;color:#5b6b84}
+.tag.branch{background:var(--amber-soft);color:var(--amber)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi .v{font-size:26px;font-weight:800}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:13px 12px;border-bottom:1px solid #edf1f6;vertical-align:middle}
+tr.survey-row{cursor:pointer}
+tr.survey-row:hover td{background:#f7fafc}
+.meter{height:8px;background:#e8edf3;border-radius:99px;overflow:hidden;min-width:90px}
+.meter i{display:block;height:100%;background:var(--teal)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.foot-nav{display:flex;justify-content:space-between;gap:12px;margin-top:6px;flex-wrap:wrap}
+/* create */
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choice{border:2px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.choice:hover{border-color:#a9bdd6}
+.choice.selected{border-color:var(--teal);background:var(--teal-soft)}
+.choice h3{margin:0 0 4px}
+.choice p{margin:0;color:var(--muted);font-size:13.5px}
+/* builder */
+.q-card{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:16px 18px;margin-bottom:12px}
+.q-head{display:flex;gap:12px;align-items:flex-start}
+.q-num{width:30px;height:30px;flex:none;border-radius:8px;background:var(--navy);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.q-text{font-weight:700;font-size:15.5px}
+.q-text-bn{color:var(--muted);font-weight:600;margin-top:1px}
+.q-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.q-note{font-size:13px;color:var(--muted);margin-top:8px}
+.q-demo{margin-top:12px;background:#f8fafc;border:1px dashed #c9d5e4;border-radius:10px;padding:12px 14px}
+.q-demo .lbl{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.prefill{display:flex;gap:10px;flex-wrap:wrap}
+.prefill .field{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.prefill .field b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+input[type=range]{accent-color:var(--teal);width:100%;min-height:32px}
+input[type=text],input[type=number],textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+.editor{display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.editor.open{display:block}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:8px 14px;font-weight:700;font-size:13px;min-height:38px}
+.seg button.on{background:var(--navy);color:#fff}
+.chip-opt{display:inline-block;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 14px;font-weight:600;font-size:14px;margin:0 8px 8px 0;cursor:pointer;min-height:42px}
+.chip-opt.sel{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-d)}
+/* scoring */
+.weight-row{display:grid;grid-template-columns:170px 1fr 52px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f7}
+.weight-row .w-name{font-weight:700;font-size:14px}
+.weight-row .w-name small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.weight-val{font-weight:800;font-size:17px;text-align:right}
+.total-bar{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700}
+.total-bar.bad{color:var(--red)}
+.score-card{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:#fff}
+.score-big{font-size:38px;font-weight:800;line-height:1}
+.band{font-weight:800;padding:4px 12px;border-radius:999px;font-size:13px;display:inline-block}
+.band.ready{background:#e3f5e9;color:#146c2e}
+.band.review{background:var(--amber-soft);color:var(--amber)}
+.band.notyet{background:var(--red-soft);color:var(--red)}
+.factor{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #e6ebf2}
+/* audience */
+.rule{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+.rule .r-txt{flex:1}
+.rule .r-txt b{display:block;font-size:14.5px}
+.rule .r-txt span{font-size:12.5px;color:var(--muted)}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch .track{position:absolute;inset:0;background:#c9d5e4;border-radius:99px;transition:.2s;pointer-events:none}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked + .track{background:var(--teal)}
+.switch input:checked + .track::after{left:25px}
+.switch input:focus-visible + .track{outline:2px solid var(--navy);outline-offset:2px}
+.big-count{font-size:44px;font-weight:800;color:var(--teal-d);line-height:1.05}
+/* phones */
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.phone{width:min(330px,100%);margin:0 auto;background:#101828;border-radius:34px;padding:11px;box-shadow:0 14px 34px rgba(13,36,64,.22)}
+.phone-scr{background:#f7f9fb;border-radius:25px;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.phone-hd{background:var(--navy);color:#fff;padding:12px 14px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phone-bd{padding:16px 14px;flex:1}
+.phone-ft{padding:12px 14px;border-top:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--muted)}
+.big-btn{display:block;width:100%;border-radius:12px;padding:15px;font-size:17px;font-weight:800;border:2px solid var(--line);background:#fff;margin-bottom:10px;min-height:56px}
+.big-btn.yes{background:var(--teal);border-color:var(--teal);color:#fff}
+.offline-badge{background:#7a4b00;color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
+.sync-note{background:var(--amber-soft);border:1px solid #ecd9a8;border-radius:9px;padding:9px 11px;font-size:13px;font-weight:600;color:#6b4e00;margin-top:10px}
+.gps-chip{display:inline-flex;gap:5px;background:var(--blue-soft);color:#274a7c;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;margin:2px 4px 2px 0}
+/* checklist */
+.check-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff;cursor:pointer;min-height:52px}
+.check-item input{width:22px;height:22px;accent-color:var(--teal);flex:none;margin-top:1px;min-height:22px}
+.check-item b{display:block}
+.check-item span{font-size:13px;color:var(--muted)}
+.check-item.done{border-color:var(--teal);background:var(--teal-soft)}
+.success-banner{background:#e9f8ee;border:1.5px solid #9fd8ae;border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.success-banner h2{margin:0 0 6px;color:#146c2e}
+@media print{.topbar,nav.steps,.progress-wrap,.foot-nav{display:none!important}.shell{display:block;padding:0}}
+/* responsive */
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr;padding:14px 12px 50px}
+  nav.steps{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}
+  nav.steps h3,.nav-note{display:none}
+  .step-btn{white-space:nowrap;width:auto}
+  .step-btn .sub{display:none}
+  .choice-grid,.phones,.editor-grid{grid-template-columns:1fr}
+  .weight-row{grid-template-columns:120px 1fr 44px}
+  td .hide-m,th.hide-m,td.hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>
+      <span>Merchant Pulse<small>Survey builder for merchant financing</small></span>
+    </div>
+    <div class="top-actions">
+      <span class="env-pill">200,000 merchants · 1,500 field agents · Bangladesh</span>
+      <span class="user-chip"><span class="avatar">NR</span> Nusrat R. · Risk Lead</span>
+    </div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-in">
+    <div class="progress-meta"><span>Journey: <b id="progressLabel">Dashboard</b></span><span id="progressPct">Step 1 of 8 · 13%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="steps" aria-label="Survey creation steps">
+    <h3>Create &amp; publish</h3>
+    <button class="step-btn active" data-go="dashboard"><span class="num">1</span><span>Dashboard<span class="sub">All surveys</span></span></button>
+    <button class="step-btn" data-go="create"><span class="num">2</span><span>Create<span class="sub">Blank or template</span></span></button>
+    <button class="step-btn" data-go="builder"><span class="num">3</span><span>Builder<span class="sub">Questions · Bangla/EN</span></span></button>
+    <button class="step-btn" data-go="scoring"><span class="num">4</span><span>Scoring<span class="sub">Risk weights</span></span></button>
+    <button class="step-btn" data-go="audience"><span class="num">5</span><span>Audience<span class="sub">Who receives it</span></span></button>
+    <button class="step-btn" data-go="delivery"><span class="num">6</span><span>Delivery preview<span class="sub">Merchant &amp; agent apps</span></span></button>
+    <button class="step-btn" data-go="review"><span class="num">7</span><span>Review &amp; test<span class="sub">Publish checklist</span></span></button>
+    <button class="step-btn" data-go="publish"><span class="num">8</span><span>Publish &amp; monitor<span class="sub">Go live</span></span></button>
+    <p class="nav-note">Goal: a non-technical head-office team publishes in <b>under 30 minutes</b>, with no engineering help and no external form tools.</p>
+  </nav>
+
+  <main id="main">
+
+<!-- ============ 1. DASHBOARD ============ -->
+<section class="view active" id="view-dashboard">
+  <div class="spread" style="margin-bottom:14px">
+    <div>
+      <h1 style="margin:0;font-size:26px">Merchant Pulse</h1>
+      <p style="margin:2px 0 0;font-size:13px;font-weight:700;letter-spacing:.4px;color:var(--teal-d);text-transform:uppercase">Create, score and publish merchant surveys</p>
+      <p class="lede" style="margin:4px 0 0">Survey builder for merchant financing: build, score and send surveys inside the platform, no Google Forms, no spreadsheets, no engineering tickets.</p>
+    </div>
+    <button class="btn primary" data-go="create">＋ Create New Survey</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="v">4</div><div class="l">Surveys in this workspace</div></div>
+    <div class="kpi"><div class="v">2</div><div class="l">Live right now</div></div>
+    <div class="kpi"><div class="v">31,208</div><div class="l">Responses collected (all surveys)</div></div>
+    <div class="kpi"><div class="v">18 min</div><div class="l">Median time, create → publish</div></div>
+  </div>
+
+  <div class="card" style="padding:6px 6px 2px">
+    <div class="row" style="padding:10px 12px 4px">
+      <div class="seg" role="group" aria-label="Filter surveys">
+        <button class="on" data-filter="all">All</button>
+        <button data-filter="Live">Live</button>
+        <button data-filter="Draft">Draft</button>
+        <button data-filter="Closed">Closed</button>
+      </div>
+      <span style="margin-left:auto;font-size:13px;color:var(--muted)" id="filterCount">Showing 4 surveys</span>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Survey</th><th>Status</th><th>Responses</th><th class="hide-m">Completion</th><th class="hide-m">Owner</th><th class="hide-m">Updated</th><th></th></tr></thead>
+      <tbody id="surveyTable">
+        <tr class="survey-row" data-status="Live" data-open="builder">
+          <td><b>Merchant Financing Readiness</b><br><span style="color:var(--muted);font-size:12.5px">Financing eligibility · scored · Merchant + Field Agent</span></td>
+          <td><span class="tag live">● Live</span></td>
+          <td><b>12,486</b> / 18,420</td>
+          <td class="hide-m"><div class="meter"><i style="width:68%"></i></div><span style="font-size:12px;color:var(--muted)">68%</span></td>
+          <td class="hide-m">Risk team</td><td class="hide-m">Today, 11:20 am</td>
+          <td><button class="btn small" data-open-survey="Merchant Financing Readiness">Open</button></td>
+        </tr>
+        <tr class="survey-row" data-status="Live" data-open="builder">
+          <td><b>Monthly Territory Check-in</b><br><span style="color:var(--muted);font-size:12.5px">Field agents &amp; managers only · not scored</span></td>
+          <td><span class="tag live">● Live</span></td>
+          <td><b>1,104</b> / 1,500</td>
+          <td class="hide-m"><div class="meter"><i style="width:74%"></i></div><span style="font-size:12px;color:var(--muted)">74%</span></td>
+          <td class="hide-m">Research</td><td class="hide-m">Yesterday</td>
+          <td><button class="btn small" data-open-survey="Monthly Territory Check-in">Open</button></td>
+        </tr>
+        <tr class="survey-row" data-status="Draft" data-open="builder">
+          <td><b>Ramadan Sales Pulse</b><br><span style="color:var(--muted);font-size:12.5px">Seasonal sales expectations · Merchant only</span></td>
+          <td><span class="tag draft">Draft</span></td>
+          <td><b>0</b>, not sent</td>
+          <td class="hide-m">N/A</td>
+          <td class="hide-m">Marketing</td><td class="hide-m">24 Nov 2026</td>
+          <td><button class="btn small" data-open-survey="Ramadan Sales Pulse">Open</button></td>
+        </tr>
+        <tr class="survey-row" data-status="Closed" data-open="publish">
+          <td><b>Agent Onboarding Feedback, Oct 2026</b><br><span style="color:var(--muted);font-size:12.5px">Closed · results exported to Risk workspace</span></td>
+          <td><span class="tag closed">Closed</span></td>
+          <td><b>17,618</b> / 19,000</td>
+          <td class="hide-m"><div class="meter"><i style="width:93%"></i></div><span style="font-size:12px;color:var(--muted)">93%</span></td>
+          <td class="hide-m">Research</td><td class="hide-m">31 Oct 2026</td>
+          <td><button class="btn small" data-open-survey="Agent Onboarding Feedback">Results</button></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Why this exists</h3>
+    <p style="margin:0;color:var(--muted)">A new survey used to take a week and an engineering ticket. Answers came back on paper and spreadsheets, unverifiable, and never turned into a decision. Merchant Pulse fixes all three: <b style="color:var(--ink)">speed</b> (publish in under 30 minutes), <b style="color:var(--ink)">trust</b> (photo + GPS + respondent tags on every answer), and <b style="color:var(--ink)">decisions</b> (every response becomes a financing-readiness score the Risk team controls).</p>
+  </div>
+
+  <div class="foot-nav">
+    <span></span>
+    <button class="btn primary" data-go="create">Start: Create a survey →</button>
+  </div>
+</section>
+
+<!-- ============ 2. CREATE ============ -->
+<section class="view" id="view-create">
+  <h1 style="margin:0 0 4px;font-size:26px">Create a survey</h1>
+  <p class="lede">Start blank, or start from the Risk team's proven template and edit it. Either way you stay inside the platform. Nothing is sent to an external form tool.</p>
+
+  <div class="choice-grid">
+    <button class="choice" id="choiceBlank">
+      <h3>Start blank</h3>
+      <p>An empty survey. You add every question, choose who answers it, and set scoring yourself. Best for one-off research.</p>
+      <p style="margin-top:10px"><span class="tag type">0 questions</span> <span class="tag type">You define everything</span></p>
+    </button>
+    <button class="choice selected" id="choiceTemplate">
+      <h3>Merchant Financing Readiness <span class="tag merchant" style="vertical-align:2px">Template</span></h3>
+      <p>Financing eligibility survey, the Risk team's draft, revised: consent moved first, onboarding data pre-filled instead of re-asked, loans as a repeatable group, and agent-observed questions separated from merchant questions.</p>
+      <p style="margin-top:10px"><span class="tag type">10 questions</span> <span class="tag type">2 audiences</span> <span class="tag type">Scored 0–100</span> <span class="tag type">Bangla + English</span></p>
+    </button>
+  </div>
+
+  <div class="card" id="templateDetail" style="margin-top:16px">
+    <h3>About this template</h3>
+    <p style="margin:0 0 10px;color:var(--muted)">Used to decide which of the 200,000 merchants are ready for small-business financing. Merchants answer business questions in their own app (Bangla first); field agents add two observed questions during a shop visit, with photo and GPS proof. The Risk team's weights turn answers into a 0–100 readiness score. Merchants and agents never see the score.</p>
+    <div class="row">
+      <span class="tag merchant">Audience 1 · Merchants, self-serve in Merchant app</span>
+      <span class="tag agent">Audience 2 · Field agents, assisted mode in Agent app</span>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="useTemplateBtn">Use this template → Open builder</button>
+      <button class="btn" id="previewTemplateBtn">Preview questions first</button>
+    </div>
+    <div id="templatePreview" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <p style="margin:0 0 6px"><b>The 10 questions:</b> 1 Consent · 2 Confirm shop details (pre-filled) · 3 Daily sales, normal &amp; busy day · 4 Cash share of sales · 5 Monthly income range · 6 Owned or rented (+ rent if rented) · 7 Current loans (repeatable) · 8 Financing need &amp; purpose · 9 Stock level (agent observed) · 10 Shop footfall (agent observed)</p>
+      <button class="btn small navy" data-go="builder">Looks right, open the builder</button>
+    </div>
+  </div>
+
+  <div class="card" id="blankDetail" style="display:none;margin-top:16px">
+    <h3>Blank survey</h3>
+    <p style="margin:0 0 12px;color:var(--muted)">You'll land in the same builder with an empty question list. For this walkthrough, the template shows the full story (scoring, two audiences, branching) in one pass.</p>
+    <button class="btn primary" data-go="builder">Start blank → Open builder</button>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="dashboard">← Back to dashboard</button>
+    <button class="btn primary" data-go="builder">Continue to Builder →</button>
+  </div>
+</section>
+
+<!-- ============ 3. BUILDER ============ -->
+<section class="view" id="view-builder">
+  <div class="spread">
+    <div>
+      <h1 style="margin:0;font-size:26px">Builder: Merchant Financing Readiness</h1>
+      <p class="lede" style="margin:2px 0 0">Every question is tagged with <b>who answers it</b>. Agent-observed questions are hidden from the merchant's view. Edit Bangla and English side-by-side. It's one survey, not two.</p>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px">PREVIEW LANGUAGE</div>
+      <div class="seg" role="group" aria-label="Preview language">
+        <button data-lang="both" class="on">Both</button>
+        <button data-lang="en">English</button>
+        <button data-lang="bn"><span class="bn">বাংলা</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:13px 16px;background:var(--teal-soft);border-color:#bfe3d9">
+    <b>What changed vs. the Risk team's draft:</b>
+    <span style="color:#274b42"> Consent moved from last to first · Shop name &amp; type pre-filled from onboarding, only confirmed · Income asked as a range so it can be cross-checked against sales + payment history · Loans rebuilt as a repeatable group · Agent questions (stock, footfall) split out and tagged.</span>
+  </div>
+
+  <div id="questionList"></div>
+
+  <div class="row" style="margin:4px 0 16px">
+    <button class="btn navy" id="addQuestionBtn">＋ Add a question</button>
+    <button class="btn" id="addFromLibraryBtn">Add from question library</button>
+    <span style="font-size:13px;color:var(--muted)" id="qCountLabel">10 questions · ~6 minutes to complete</span>
+  </div>
+
+  <div class="card" id="libraryCard" style="display:none">
+    <h3>Question library: tap to add</h3>
+    <div class="row">
+      <button class="btn small" data-lib="Do you accept mobile payments (bKash / Nagad)?|আপনি কি মোবাইল পেমেন্ট (বিকাশ / নগদ) গ্রহণ করেন?|Single choice · Yes / No">＋ Mobile payments accepted?</button>
+      <button class="btn small" data-lib="How many people work in your shop, including you?|আপনিসহ আপনার দোকানে কতজন কাজ করেন?|Number">＋ Staff count</button>
+      <button class="btn small" data-lib="How long has this shop been running?|এই দোকানটি কতদিন ধরে চলছে?|Single choice · duration bands">＋ Years in business</button>
+    </div>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="create">← Back to Create</button>
+    <button class="btn primary" data-go="scoring">Continue to Scoring →</button>
+  </div>
+</section>
+
+<!-- ============ 4. SCORING ============ -->
+<section class="view" id="view-scoring">
+  <h1 style="margin:0 0 4px;font-size:26px">Scoring: set by Risk, no engineering</h1>
+  <p class="lede">Drag the weights and watch the sample merchants re-score instantly. The score turns survey answers into a financing decision: <b>70+ Ready</b>, <b>40–69 Review</b>, <b>below 40 Not yet</b>.</p>
+
+  <div style="display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start" class="score-layout">
+    <div class="card" style="margin:0">
+      <h3>Weights</h3>
+      <div id="weightRows"></div>
+      <div class="total-bar" id="totalBar">Total: <span id="totalVal">100</span>% <span id="totalMsg" style="font-weight:500;color:var(--muted);font-size:13px">: balanced</span></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" id="resetWeightsBtn">Reset to Risk defaults</button>
+        <button class="btn small" id="saveWeightsBtn">Save as version 4</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0;border-top:1px dashed var(--line);padding-top:12px">
+        <b style="color:var(--ink)">Versioning &amp; audit:</b> Changed by Risk Lead, 26 Nov 2026, applies to new surveys only, past scores unchanged. Every change is logged with who, when, and the old weights.<br>
+        <b style="color:var(--ink)">Visibility:</b> Merchants and field agents <b>never</b> see the score or the weights, they only see questions. That stops answers being gamed, while Risk can always explain exactly why a score came out as it did.
+      </p>
+    </div>
+
+    <div>
+      <h3 style="margin:2px 0 10px">Live preview: 3 sample merchants</h3>
+      <div style="display:grid;gap:12px" id="sampleScores"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Scores recalculate as you drag. Try pushing “Other debts” to 40%. Nasir Store drops further, because his existing loan burden is the risk signal that matters most.</p>
+    </div>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="builder">← Back to Builder</button>
+    <button class="btn primary" data-go="audience">Continue to Audience →</button>
+  </div>
+</section>
+
+<!-- ============ 5. AUDIENCE ============ -->
+<section class="view" id="view-audience">
+  <h1 style="margin:0 0 4px;font-size:26px">Audience: who receives this survey</h1>
+  <p class="lede">Rules, not spreadsheets of phone numbers. Toggle a rule and the matched count updates live, so Research can see exactly who is in and who is protected from survey fatigue.</p>
+
+  <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:start" class="aud-layout">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Audience 1 · Merchants <span class="tag merchant">Merchant app · self-serve</span></h3>
+        <p style="font-size:12px;font-weight:800;letter-spacing:.7px;color:var(--muted);margin:10px 0 8px">INCLUDE: ALL OF THESE MUST BE TRUE</p>
+        <div class="rule"><div class="r-txt"><b>Location: Dhaka + Chattogram</b><span>Two launch territories for financing pilot</span></div><label class="switch"><input type="checkbox" class="aud-rule" data-key="loc" checked><span class="track"></span></label></div>
+        <div class="rule"><div class="r-txt"><b>Transacted in the last 30 days</b><span>Active merchants only, dormant shops can't be scored fairly</span></div><label class="switch"><input type="checkbox" class="aud-rule" data-key="txn" checked><span class="track"></span></label></div>
+        <div class="rule"><div class="r-txt"><b>Not sent this survey in the last 90 days</b><span>Deduped by merchant ID, protects response quality</span></div><label class="switch"><input type="checkbox" class="aud-rule" data-key="recent" checked><span class="track"></span></label></div>
+        <div class="rule"><div class="r-txt"><b>Has an assigned field agent</b><span>Needed for the two observed questions + photo verification</span></div><label class="switch"><input type="checkbox" class="aud-rule" data-key="agent" checked><span class="track"></span></label></div>
+        <p style="font-size:12px;font-weight:800;letter-spacing:.7px;color:var(--muted);margin:14px 0 8px">EXCLUDE: ANY OF THESE REMOVES THE MERCHANT</p>
+        <div class="rule"><div class="r-txt"><b>Already financed</b><span>Already has an active financing product with us</span></div><label class="switch"><input type="checkbox" class="aud-rule" data-key="fin" checked><span class="track"></span></label></div>
+        <div class="rule" style="margin-bottom:0"><div class="r-txt"><b>Already surveyed (any survey, last 30 days)</b><span>One survey per merchant per month, maximum</span></div><label class="switch"><input type="checkbox" class="aud-rule" data-key="surv" checked><span class="track"></span></label></div>
+      </div>
+
+      <div class="card">
+        <h3>Audience 2 · Field agents &amp; managers <span class="tag agent">Field Agent app</span></h3>
+        <p style="margin:0;color:var(--muted)">The same territories, a different job: agents get a <b style="color:var(--ink)">task</b> to visit their assigned merchants and complete the two observed questions, plus the Monthly Territory Check-in. Managers see their team's completion, not merchant scores.</p>
+        <div class="row" style="margin-top:12px">
+          <span class="tag type">212 field agents</span><span class="tag type">18 territory managers</span><span class="tag type">Dhaka + Chattogram</span>
+          <button class="btn small" id="agentListBtn">View agent list</button>
+        </div>
+        <div id="agentList" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px">
+          <p style="margin:0 0 4px">· Rahim Uddin, Mirpur zone · 86 assigned merchants</p>
+          <p style="margin:0 0 4px">· Selina Akter, Uttara zone · 79 assigned merchants</p>
+          <p style="margin:0 0 4px">· Tanvir Hasan, Chattogram Port zone · 92 assigned merchants</p>
+          <p style="margin:0;color:var(--muted)">…and 209 more, auto-assigned from territory records. No manual list to maintain.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="position:sticky;top:118px">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.7px;color:var(--muted)">MERCHANTS MATCHED</div>
+      <div class="big-count" id="matchCount">18,420</div>
+      <p style="margin:4px 0 0;color:var(--muted)">of 200,000 merchants on the platform</p>
+      <div class="meter" style="margin:12px 0 4px"><i id="matchMeter" style="width:9.2%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:10px"><span>Excluded by exclusion rules</span><b id="exclCount">1,240</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span>Field agents tasked</span><b>212</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span>Est. completion (pilot pattern)</span><b>~65%</b></div>
+      <p style="font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:12px" id="audHint">All rules on. This is the launch audience Risk approved. Turn a rule off to see the count move.</p>
+      <button class="btn primary" style="width:100%;justify-content:center" id="lockAudienceBtn">Lock this audience</button>
+    </div>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="scoring">← Back to Scoring</button>
+    <button class="btn primary" data-go="delivery">Continue to Delivery preview →</button>
+  </div>
+</section>
+
+<!-- ============ 6. DELIVERY PREVIEW ============ -->
+<section class="view" id="view-delivery">
+  <h1 style="margin:0 0 4px;font-size:26px">Delivery preview: two apps, one survey</h1>
+  <p class="lede">The merchant answers alone, in Bangla first, with big tap targets. The agent answers <i>with</i> the merchant on a visit, and the app is built for patchy network: everything saves offline and syncs later.</p>
+
+  <div class="card" style="padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <b>Offline queue:</b> <span id="queueLabel">3 responses pending sync on agent devices</span>
+    <button class="btn small" id="syncNowBtn" style="margin-left:auto">Simulate network returning → Sync now</button>
+  </div>
+
+  <div class="phones">
+    <div>
+      <h3 style="text-align:center;margin:0 0 10px">Merchant app · self-serve</h3>
+      <div class="phone"><div class="phone-scr">
+        <div class="phone-hd"><span class="bn">মার্চেন্ট অ্যাপ</span><span style="font-size:12px;font-weight:600">Karim Store ▾</span></div>
+        <div class="phone-bd" id="merchantPhoneBody">
+          <p style="font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--teal-d);margin:0 0 6px">NEW SURVEY · নতুন জরিপ</p>
+          <p class="bn" style="font-size:19px;font-weight:700;margin:0 0 4px">আপনার উত্তরগুলি অর্থায়ন যাচাইয়ে ব্যবহার করতে পারি কি?</p>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px">Can we use your answers to assess financing? Your answers are private. Your field agent cannot see your score.</p>
+          <button class="big-btn yes bn" id="consentYes">হ্যাঁ, পারি · Yes</button>
+          <button class="big-btn bn" id="consentNo">না · No</button>
+          <p class="bn" style="font-size:12.5px;color:var(--muted)">সময় লাগবে প্রায় ৬ মিনিট · Takes about 6 minutes</p>
+        </div>
+        <div class="phone-ft">Bangla first · large tap targets · progress saved if the merchant stops halfway, a reminder is sent after 2 days.</div>
+      </div></div>
+    </div>
+
+    <div>
+      <h3 style="text-align:center;margin:0 0 10px">Field Agent app · assisted interview</h3>
+      <div class="phone"><div class="phone-scr">
+        <div class="phone-hd"><span>Agent App: Rahim U.</span><span class="offline-badge">● OFFLINE</span></div>
+        <div class="phone-bd">
+          <p style="font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--muted);margin:0 0 6px">TODAY'S TASK · MERCHANT VISIT</p>
+          <p style="font-weight:800;margin:0 0 2px">Karim Store, Mirpur</p>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Merchant questions: <b style="color:#146c2e">done ✓</b> · Now your 2 observed questions:</p>
+          <p style="font-weight:700;margin:0 0 6px">How well stocked is the shop?</p>
+          <div>
+            <button class="chip-opt agent-stock">Poorly stocked</button>
+            <button class="chip-opt agent-stock sel">Moderately stocked</button>
+            <button class="chip-opt agent-stock">Well stocked</button>
+          </div>
+          <p style="font-weight:700;margin:10px 0 6px">How busy was the shop during your visit?</p>
+          <div>
+            <button class="chip-opt agent-busy">Few customers</button>
+            <button class="chip-opt agent-busy sel">Some customers</button>
+            <button class="chip-opt agent-busy">Many customers</button>
+          </div>
+          <div style="margin-top:10px">
+            <span class="gps-chip">📷 Shelf photo captured</span>
+            <span class="gps-chip">📍 GPS · Mirpur 10, Dhaka</span>
+          </div>
+          <div class="sync-note" id="agentSyncNote">Saved offline, will sync when online. The merchant's answers and your observations travel together as one response.</div>
+          <button class="big-btn yes" id="agentSaveBtn" style="margin-top:12px">Save visit offline</button>
+        </div>
+        <div class="phone-ft">Assisted mode · works fully offline · photo + GPS captured automatically, never typed by hand.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="audience">← Back to Audience</button>
+    <button class="btn primary" data-go="review">Continue to Review &amp; test →</button>
+  </div>
+</section>
+
+<!-- ============ 7. REVIEW & TEST ============ -->
+<section class="view" id="view-review">
+  <h1 style="margin:0 0 4px;font-size:26px">Review &amp; test before anyone sees it</h1>
+  <p class="lede">Publishing is one click, so the checks happen here. The Publish button stays locked until every item is honestly done. This is the step that stops a broken Bangla question reaching 18,420 merchants.</p>
+
+  <div class="card">
+    <h3>Publish checklist</h3>
+    <label class="check-item"><input type="checkbox" class="pub-check"><span><b>Tested with 5 real merchants</b><span>Sent as a test to 5 pilot merchants in Mirpur, all completed on low-end Android phones.</span></span></label>
+    <label class="check-item"><input type="checkbox" class="pub-check"><span><b>A test response scored correctly</b><span>Submitted a known test response, Karim Store test case scored 78 (Ready), matching the hand calculation.</span></span></label>
+    <label class="check-item"><input type="checkbox" class="pub-check"><span><b>Bangla reviewed by a native speaker</b><span>All 10 questions read aloud in Bangla; consent wording simplified after merchant feedback.</span></span></label>
+    <label class="check-item"><input type="checkbox" class="pub-check"><span><b>Audience count checked</b><span>18,420 matched, 1,240 excluded, confirmed against Risk's pilot target with no already-financed merchants included.</span></span></label>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="sendTestBtn">Send another test (5 merchants)</button>
+      <button class="btn" id="runScoreTestBtn">Re-run scoring test</button>
+      <span id="checkProgress" style="font-size:13.5px;color:var(--muted)">0 of 4 checks done</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Summary: what will go live</h3>
+    <table>
+      <tr><td style="width:190px;color:var(--muted)">Survey</td><td><b>Merchant Financing Readiness</b> · 10 questions · Bangla + English</td></tr>
+      <tr><td style="color:var(--muted)">Scoring</td><td>Weights v4 · Cash 25 / Debts 25 / Stability 20 / Stock 15 / Footfall 15 · bands 70+ Ready, 40–69 Review, &lt;40 Not yet</td></tr>
+      <tr><td style="color:var(--muted)">Audience</td><td id="summaryAudience">18,420 merchants (Dhaka + Chattogram) · 212 field agents tasked</td></tr>
+      <tr><td style="color:var(--muted)">Delivery</td><td>Push notification to Merchant app · visit tasks in Field Agent app · offline-capable</td></tr>
+    </table>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="delivery">← Back to Delivery</button>
+    <button class="btn primary" id="goPublishBtn" disabled>Publish is locked: finish the checklist</button>
+  </div>
+</section>
+
+<!-- ============ 8. PUBLISH & MONITOR ============ -->
+<section class="view" id="view-publish">
+  <h1 style="margin:0 0 4px;font-size:26px">Publish</h1>
+  <p class="lede">One action sends the survey to both audiences at once. Merchants get a push, agents get visit tasks. No separate campaigns to coordinate.</p>
+
+  <div id="prePublish">
+    <div class="card" style="text-align:center;padding:34px 20px">
+      <p style="font-size:40px;margin:0">🚀</p>
+      <h2 style="margin:6px 0">Ready when you are</h2>
+      <p style="color:var(--muted);max-width:52ch;margin:0 auto 18px">Publishing sends a push notification to <b style="color:var(--ink)" id="pubCount">18,420 merchants</b> and creates visit tasks for <b style="color:var(--ink)">212 field agents</b>. You can close the survey at any time from the dashboard; responses already collected are kept.</p>
+      <button class="btn primary" id="publishBtn" style="font-size:16px;padding:13px 30px">Publish survey now</button>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">Checklist complete ✓ · Weights v4 locked · Audience locked</p>
+    </div>
+  </div>
+
+  <div id="postPublish" style="display:none">
+    <div class="success-banner">
+      <h2>✓ Published: survey is live</h2>
+      <p style="margin:0;font-size:16px">Push sent to <b id="successCount">18,420 merchants</b> · task created for <b>212 field agents</b> · Survey closes automatically in 14 days or at 15,000 responses.</p>
+    </div>
+
+    <div class="card">
+      <div class="spread"><h3 style="margin:0">Monitor: first responses</h3><span class="tag live">● Live · updating</span></div>
+      <div class="kpi-grid" style="margin-top:14px;margin-bottom:4px">
+        <div class="kpi"><div class="v" id="monResponses">0</div><div class="l">Responses received</div></div>
+        <div class="kpi"><div class="v" id="monPct">0%</div><div class="l">Of target merchants completed</div></div>
+        <div class="kpi"><div class="v" id="monOffline">3</div><div class="l">Offline responses pending sync</div></div>
+        <div class="kpi"><div class="v" id="monReady">N/A</div><div class="l">Scored “Ready” (70+) so far</div></div>
+      </div>
+      <div class="meter" style="margin-top:10px"><i id="monMeter" style="width:0%"></i></div>
+      <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Deliberately a status card, not an analytics dashboard. Deep analysis lives in the Risk workspace once the survey closes. <button class="btn small" id="pauseBtn" style="margin-left:6px">Pause survey</button> <button class="btn small" id="exportBtn">Export responses (CSV)</button></p>
+    </div>
+  </div>
+
+  <div class="foot-nav">
+    <button class="btn" data-go="review">← Back to Review</button>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+@media(max-width:900px){.score-layout,.aud-layout{grid-template-columns:1fr!important}}
+.score-layout .card{position:static!important}
+</style>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+/* ---------- Toast ---------- */
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800);}
+
+/* ---------- Navigation ---------- */
+var steps=["dashboard","create","builder","scoring","audience","delivery","review","publish"];
+var labels={dashboard:"Dashboard",create:"Create",builder:"Builder",scoring:"Scoring",audience:"Audience",delivery:"Delivery preview",review:"Review & test",publish:"Publish & monitor"};
+var doneSteps={};
+function go(id){
+  $$(".view").forEach(function(v){v.classList.remove("active")});
+  var el=$("#view-"+id); if(el) el.classList.add("active");
+  var idx=steps.indexOf(id);
+  $$(".step-btn").forEach(function(b){
+    var g=b.getAttribute("data-go");
+    b.classList.toggle("active",g===id);
+    b.classList.toggle("done",!!doneSteps[g]&&g!==id);
+  });
+  if(idx>=0){
+    var pct=Math.round(((idx+1)/8)*100);
+    $("#progressFill").style.width=pct+"%";
+    $("#progressLabel").textContent=labels[id];
+    $("#progressPct").textContent="Step "+(idx+1)+" of 8 · "+pct+"%";
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-go]");
+  if(t){go(t.getAttribute("data-go"));}
+});
+
+/* ---------- Dashboard filter ---------- */
+$$("[data-filter]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    $$("[data-filter]").forEach(function(b){b.classList.remove("on")});
+    btn.classList.add("on");
+    var f=btn.getAttribute("data-filter"),shown=0;
+    $$("#surveyTable tr").forEach(function(r){
+      var show=(f==="all"||r.getAttribute("data-status")===f);
+      r.style.display=show?"":"none"; if(show)shown++;
+    });
+    $("#filterCount").textContent="Showing "+shown+" survey"+(shown===1?"":"s");
+  });
+});
+$$("[data-open-survey]").forEach(function(b){
+  b.addEventListener("click",function(e){
+    e.stopPropagation();
+    toast("Opening “"+b.getAttribute("data-open-survey")+"” in the builder…");
+    go("builder");
+  });
+});
+$$("#surveyTable tr.survey-row").forEach(function(r){
+  r.addEventListener("click",function(){go(r.getAttribute("data-open")||"builder");});
+});
+
+/* ---------- Create ---------- */
+var blank=$("#choiceBlank"),tmpl=$("#choiceTemplate");
+function pick(which){
+  blank.classList.toggle("selected",which==="blank");
+  tmpl.classList.toggle("selected",which==="template");
+  $("#templateDetail").style.display=which==="template"?"":"none";
+  $("#blankDetail").style.display=which==="blank"?"":"none";
+}
+blank.addEventListener("click",function(){pick("blank")});
+tmpl.addEventListener("click",function(){pick("template")});
+$("#useTemplateBtn").addEventListener("click",function(){doneSteps.create=true;toast("Template loaded: 10 questions, scoring and audiences pre-set. Edit anything.");go("builder");});
+$("#previewTemplateBtn").addEventListener("click",function(){
+  var p=$("#templatePreview");var open=p.style.display!=="none";
+  p.style.display=open?"none":"";$("#previewTemplateBtn").textContent=open?"Preview questions first":"Hide preview";
+});
+
+/* ---------- Builder data ---------- */
+var questions=[
+ {en:"Can we use your answers to assess financing?",bn:"আপনার উত্তরগুলি অর্থায়ন যাচাইয়ে ব্যবহার করতে পারি কি?",who:"merchant",type:"Yes / No",req:true,note:"Consent first, asked before any data is collected. If the merchant says No, the survey ends here and no score is created.",demo:"consent"},
+ {en:"Confirm your shop details, are these still correct?",bn:"আপনার দোকানের তথ্য নিশ্চিত করুন, এগুলো কি এখনও সঠিক আছে?",who:"merchant",type:"Pre-filled · Confirm",req:true,note:"Pre-filled from onboarding, never re-asked. Shop name “Karim Store, Mirpur”, type “Grocery / মুদি দোকান”. Merchant only taps Confirm or Correct.",demo:"prefill"},
+ {en:"What are your average sales on a normal day, and on a busy day?",bn:"সাধারণ দিনে ও ব্যস্ত দিনে আপনার গড় বিক্রি কত?",who:"merchant",type:"Number · BDT ×2",req:true,note:"Two numbers (normal day, busy day). The gap between them feeds the Sales stability score, and cross-checks the income answer below.",demo:"sales"},
+ {en:"What share of your sales is paid in cash?",bn:"আপনার বিক্রির কত অংশ নগদে পরিশোধ হয়?",who:"merchant",type:"Range slider · 0–100%",req:true,note:"Cash share is the strongest financing signal (25% weight), combined with total sales it estimates real cash flow.",demo:"cash"},
+ {en:"What is your monthly income? (choose a range)",bn:"আপনার মাসিক আয় কত? (একটি সীমা বেছে নিন)",who:"merchant",type:"Single choice · ranges",req:true,note:"Asked as a range, not an exact figure. Merchants answer honestly, and Risk cross-checks it against sales + payment history.",demo:"income"},
+ {en:"Is your shop owned or rented? If rented, what is the monthly rent?",bn:"আপনার দোকান কি নিজের নাকি ভাড়া? ভাড়া হলে মাসিক ভাড়া কত?",who:"merchant",type:"Single choice + Number",req:true,branch:"Branching: the rent amount field appears only if “Rented” is selected. Try it →",demo:"rent"},
+ {en:"What loans do you currently have?",bn:"বর্তমানে আপনার কী কী ঋণ আছে?",who:"merchant",type:"Repeatable group",req:true,note:"Repeatable: one block per loan, “Add another loan” for more. Each block: lender type, amount still owed, monthly repayment. Total burden feeds the Other debts score (25%).",demo:"loans"},
+ {en:"If financing were offered, how much would you need, and what would you use it for?",bn:"অর্থায়ন দেওয়া হলে আপনার কত টাকা লাগবে, এবং তা কী কাজে ব্যবহার করবেন?",who:"merchant",type:"Number + Short text",req:false,note:"Sizes the offer and its purpose (stock, equipment, shop repair). Asked last among merchant questions, trust is built by then.",demo:"need"},
+ {en:"How well stocked is the shop?",bn:"দোকানে মালামাল কেমন আছে?",who:"agent",type:"Single choice + Photo",req:true,note:"Agent-observed only, hidden from the merchant's view. Photo of shelves is mandatory and GPS location is captured automatically, so the observation is verifiable.",demo:"stock"},
+ {en:"How busy was the shop during your visit?",bn:"আপনার পরিদর্শনের সময় দোকানে কেমন ভিড় ছিল?",who:"agent",type:"Single choice",req:true,note:"Agent-observed only. Few / Some / Many customers, feeds the Shop footfall score (15%).",demo:"busy"}
+];
+var langMode="both";
+function demoHTML(q){
+  switch(q.demo){
+    case "consent": return '<div class="lbl">Merchant sees</div><button class="chip-opt demo-chip sel">Yes · হ্যাঁ</button><button class="chip-opt demo-chip">No · না</button><span style="font-size:12.5px;color:var(--muted)">“No” ends the survey politely, no score, no follow-up pressure.</span>';
+    case "prefill": return '<div class="lbl">Pre-filled from onboarding</div><div class="prefill"><span class="field"><b>Shop name</b>Karim Store, Mirpur</span><span class="field"><b>Shop type</b>Grocery / <span class="bn">মুদি দোকান</span></span></div><div style="margin-top:10px"><button class="chip-opt demo-chip sel">✓ Still correct</button><button class="chip-opt demo-chip">Needs correcting</button></div>';
+    case "sales": return '<div class="lbl">Merchant enters (BDT)</div><div class="row"><label style="flex:1;min-width:150px;font-size:13px">Normal day<input type="number" value="8500"></label><label style="flex:1;min-width:150px;font-size:13px">Busy day<input type="number" value="14000"></label></div>';
+    case "cash": return '<div class="lbl">Merchant drags</div><input type="range" min="0" max="100" value="70" class="cash-slider"><div style="font-size:13.5px">Cash share: <b class="cash-val">70%</b> · Digital: <b class="cash-dig">30%</b></div>';
+    case "income": return '<div class="lbl">Merchant picks one range (BDT / month)</div><button class="chip-opt demo-chip">Under 30,000</button><button class="chip-opt demo-chip sel">30,000 – 60,000</button><button class="chip-opt demo-chip">60,000 – 1,00,000</button><button class="chip-opt demo-chip">Over 1,00,000</button>';
+    case "rent": return '<div class="lbl">Branching demo: tap one</div><button class="chip-opt rent-opt">Owned</button><button class="chip-opt rent-opt sel">Rented</button><div class="rent-field" style="margin-top:8px"><label style="font-size:13px">Monthly rent (BDT)<input type="number" value="12000" style="max-width:220px"></label></div>';
+    case "loans": return '<div class="lbl">Repeatable group</div><div class="loan-list"><div class="loan-row" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13.5px"><b>Loan 1</b> · Microfinance · Owed ৳45,000 · ৳4,200/month <button class="btn small loan-del" style="float:right;min-height:32px">Remove</button></div></div><button class="btn small add-loan">＋ Add another loan</button> <span style="font-size:12.5px;color:var(--muted)">Lender types: Bank / Microfinance / NGO / Family or friends / Other</span>';
+    case "need": return '<div class="lbl">Merchant enters</div><div class="row"><label style="flex:1;min-width:150px;font-size:13px">Amount needed (BDT)<input type="number" value="150000"></label><label style="flex:2;min-width:200px;font-size:13px">Purpose<input type="text" value="Buy extra stock before Eid"></label></div>';
+    case "stock": return '<div class="lbl">Agent only: merchant never sees this</div><button class="chip-opt demo-chip">Poorly stocked</button><button class="chip-opt demo-chip sel">Moderately stocked</button><button class="chip-opt demo-chip">Well stocked</button><div style="margin-top:6px"><span class="gps-chip">📷 Photo of shelves required</span><span class="gps-chip">📍 GPS auto-captured</span></div>';
+    case "busy": return '<div class="lbl">Agent only: merchant never sees this</div><button class="chip-opt demo-chip">Few customers</button><button class="chip-opt demo-chip sel">Some customers</button><button class="chip-opt demo-chip">Many customers</button>';
+  }
+  return "";
+}
+function renderQuestions(){
+  var list=$("#questionList");list.innerHTML="";
+  questions.forEach(function(q,i){
+    var card=document.createElement("div");card.className="q-card";
+    var enShow=langMode!=="bn", bnShow=langMode!=="en";
+    card.innerHTML=
+      '<div class="q-head"><span class="q-num">'+(i+1)+'</span><div style="flex:1;min-width:0">'+
+      (enShow?'<div class="q-text q-en">'+q.en+'</div>':"")+
+      (bnShow?'<div class="q-text-bn bn q-bn">'+q.bn+'</div>':"")+
+      '<div class="q-tags">'+
+        (q.who==="merchant"?'<span class="tag merchant">Answered by Merchant</span>':'<span class="tag agent">Answered by Field Agent · hidden from merchant</span>')+
+        '<span class="tag type">'+q.type+'</span>'+
+        (q.req?'<span class="tag req">Required</span>':'<span class="tag opt">Optional</span>')+
+        (q.branch?'<span class="tag branch">Branching</span>':"")+
+      '</div>'+
+      (q.branch?'<div class="q-note"><b>'+q.branch+'</b></div>':"")+
+      (q.note?'<div class="q-note">'+q.note+'</div>':"")+
+      '<div class="q-demo">'+demoHTML(q)+'</div>'+
+      '</div>'+
+      '<button class="btn small edit-btn" style="flex:none">✎ Edit</button></div>'+
+      '<div class="editor"><div class="editor-grid">'+
+      '<div><label>ENGLISH</label><textarea class="ed-en">'+q.en+'</textarea></div>'+
+      '<div><label><span class="bn">বাংলা</span> · BANGLA</label><textarea class="ed-bn bn">'+q.bn+'</textarea></div>'+
+      '</div><div class="row" style="margin-top:10px"><button class="btn small primary save-ed">Save question</button><button class="btn small cancel-ed">Cancel</button><span style="font-size:12.5px;color:var(--muted)">Both languages save together, one survey, two languages.</span></div></div>';
+    list.appendChild(card);
+    /* wire per-card controls */
+    card.querySelector(".edit-btn").addEventListener("click",function(){
+      card.querySelector(".editor").classList.toggle("open");
+    });
+    card.querySelector(".cancel-ed").addEventListener("click",function(){card.querySelector(".editor").classList.remove("open")});
+    card.querySelector(".save-ed").addEventListener("click",function(){
+      q.en=card.querySelector(".ed-en").value.trim()||q.en;
+      q.bn=card.querySelector(".ed-bn").value.trim()||q.bn;
+      renderQuestions();toast("Question "+(i+1)+" saved in both languages.");
+    });
+    $$(".demo-chip",card).forEach(function(c){c.addEventListener("click",function(){
+      $$(".demo-chip",c.parentElement).forEach(function(x){if(x.parentElement===c.parentElement)x.classList.remove("sel")});
+      c.classList.add("sel");
+    })});
+    var cs=card.querySelector(".cash-slider");
+    if(cs){cs.addEventListener("input",function(){card.querySelector(".cash-val").textContent=cs.value+"%";card.querySelector(".cash-dig").textContent=(100-cs.value)+"%";});}
+    $$(".rent-opt",card).forEach(function(o){o.addEventListener("click",function(){
+      $$(".rent-opt",card).forEach(function(x){x.classList.remove("sel")});o.classList.add("sel");
+      card.querySelector(".rent-field").style.display=(o.textContent==="Rented")?"":"none";
+    })});
+    var addLoan=card.querySelector(".add-loan");
+    if(addLoan){addLoan.addEventListener("click",function(){
+      var ll=card.querySelector(".loan-list");var n=ll.children.length+1;
+      var row=document.createElement("div");row.className="loan-row";
+      row.setAttribute("style","background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13.5px");
+      row.innerHTML="<b>Loan "+n+"</b> · Bank · Owed ৳80,000 · ৳6,500/month <button class='btn small loan-del' style='float:right;min-height:32px'>Remove</button>";
+      ll.appendChild(row);wireLoanDel(row);toast("Loan "+n+" added, the group repeats as many times as needed.");
+    });}
+    $$(".loan-del",card).forEach(wireLoanDel);
+    function wireLoanDel(b){b.addEventListener("click",function(){b.closest(".loan-row").remove();toast("Loan removed.");});}
+  });
+  $("#qCountLabel").textContent=questions.length+" questions · ~"+Math.max(4,Math.round(questions.length*0.6))+" minutes to complete";
+}
+renderQuestions();
+
+$$("[data-lang]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $$("[data-lang]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+    langMode=b.getAttribute("data-lang");renderQuestions();
+    toast(langMode==="bn"?"Preview: Bangla only, how merchants see it.":langMode==="en"?"Preview: English only.":"Preview: both languages side-by-side.");
+  });
+});
+$("#addQuestionBtn").addEventListener("click",function(){
+  questions.push({en:"New question, tap Edit to write it",bn:"নতুন প্রশ্ন, লিখতে Edit চাপুন",who:"merchant",type:"Single choice",req:false,note:"Just added. Use Edit to write the real Bangla and English wording.",demo:"income"});
+  renderQuestions();toast("Question "+questions.length+" added at the end. Tap Edit to write it.");
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+});
+$("#addFromLibraryBtn").addEventListener("click",function(){
+  var c=$("#libraryCard");c.style.display=c.style.display==="none"?"":"none";
+});
+$$("[data-lib]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var p=b.getAttribute("data-lib").split("|");
+    questions.push({en:p[0],bn:p[1],who:"merchant",type:p[2],req:false,note:"Added from the question library, wording already reviewed in both languages.",demo:"income"});
+    renderQuestions();toast("Added from library: “"+p[0]+"”");
+  });
+});
+
+/* ---------- Scoring ---------- */
+var weights={cash:25,debts:25,stab:20,stock:15,foot:15};
+var wMeta=[
+ {k:"cash",name:"Cash share",sub:"Share of sales in cash, cash-flow signal"},
+ {k:"debts",name:"Other debts",sub:"Existing loan burden vs. income"},
+ {k:"stab",name:"Sales stability",sub:"Busy-day vs. normal-day sales gap"},
+ {k:"stock",name:"Stock level",sub:"Agent-observed shelf stock"},
+ {k:"foot",name:"Shop footfall",sub:"Agent-observed customers during visit"}
+];
+var merchants=[
+ {name:"Karim Store",place:"Mirpur, Dhaka",f:{cash:85,debts:70,stab:80,stock:75,foot:80}},
+ {name:"Rahman Traders",place:"Chattogram",f:{cash:60,debts:50,stab:65,stock:55,foot:60}},
+ {name:"Nasir Store",place:"Sylhet",f:{cash:35,debts:25,stab:40,stock:30,foot:30}}
+];
+function bandFor(s){return s>=70?["Ready","ready"]:s>=40?["Review","review"]:["Not yet","notyet"];}
+function scoreOf(m){var t=0,wsum=0;wMeta.forEach(function(w){t+=weights[w.k]*m.f[w.k];wsum+=weights[w.k];});return wsum?Math.round(t/100):0;}
+function renderWeights(){
+  var wrap=$("#weightRows");wrap.innerHTML="";
+  wMeta.forEach(function(w){
+    var row=document.createElement("div");row.className="weight-row";
+    row.innerHTML='<div class="w-name">'+w.name+'<small>'+w.sub+'</small></div><input type="range" min="0" max="60" step="5" value="'+weights[w.k]+'" aria-label="'+w.name+' weight"><div class="weight-val">'+weights[w.k]+'%</div>';
+    row.querySelector("input").addEventListener("input",function(e){weights[w.k]=+e.target.value;row.querySelector(".weight-val").textContent=weights[w.k]+"%";renderScores();});
+    wrap.appendChild(row);
+  });
+}
+function renderScores(){
+  var total=wMeta.reduce(function(a,w){return a+weights[w.k]},0);
+  $("#totalVal").textContent=total;
+  var bar=$("#totalBar");
+  if(total===100){bar.classList.remove("bad");$("#totalMsg").textContent=": balanced";}
+  else{bar.classList.add("bad");$("#totalMsg").textContent=total<100?": add "+(100-total)+"% more":": remove "+(total-100)+"% (scores still normalise for preview)";}
+  var wrap=$("#sampleScores");wrap.innerHTML="";
+  merchants.forEach(function(m){
+    var s=scoreOf(m),b=bandFor(s);
+    var card=document.createElement("div");card.className="score-card";
+    var factors=wMeta.map(function(w){return '<div class="factor"><span>'+w.name+' ('+weights[w.k]+'%)</span><b>'+m.f[w.k]+'</b></div>';}).join("");
+    card.innerHTML='<div class="spread"><div><b style="font-size:16px">'+m.name+'</b><div style="color:var(--muted);font-size:13px">'+m.place+'</div></div><div style="text-align:right"><div class="score-big">'+s+'</div><span class="band '+b[1]+'">'+b[0]+'</span></div></div><div style="margin-top:10px">'+factors+'</div>';
+    wrap.appendChild(card);
+  });
+}
+renderWeights();renderScores();
+$("#resetWeightsBtn").addEventListener("click",function(){weights={cash:25,debts:25,stab:20,stock:15,foot:15};renderWeights();renderScores();toast("Weights reset to the Risk team's defaults (25/25/20/15/15).");});
+$("#saveWeightsBtn").addEventListener("click",function(){
+  var total=wMeta.reduce(function(a,w){return a+weights[w.k]},0);
+  if(total!==100){toast("Weights must total 100% before saving, currently "+total+"%.");return;}
+  doneSteps.scoring=true;toast("Saved as weights version 4, applies to new surveys only. Past scores unchanged.");
+});
+
+/* ---------- Audience ---------- */
+var audBase=18420, audExcl=1240;
+var audDelta={loc:42600,txn:28400,recent:15200,agent:9300,fin:-3100,surv:-1850};
+function renderAudience(){
+  var matched=audBase,excl=audExcl,off=[];
+  $$(".aud-rule").forEach(function(cb){
+    if(!cb.checked){var d=audDelta[cb.getAttribute("data-key")];matched+=d;if(d<0)excl+=d;off.push(cb.getAttribute("data-key"));}
+  });
+  if(matched>200000)matched=200000;
+  $("#matchCount").textContent=matched.toLocaleString("en-US");
+  $("#exclCount").textContent=Math.max(0,excl).toLocaleString("en-US");
+  $("#matchMeter").style.width=Math.max(1,(matched/200000*100))+"%";
+  $("#summaryAudience").textContent=matched.toLocaleString("en-US")+" merchants (Dhaka + Chattogram) · 212 field agents tasked";
+  $("#pubCount").textContent=matched.toLocaleString("en-US")+" merchants";
+  $("#successCount").textContent=matched.toLocaleString("en-US")+" merchants";
+  $("#audHint").textContent=off.length? "Rules off: "+off.join(", ")+". Count updated live. Risk must re-approve if the launch audience changes." : "All rules on. This is the launch audience Risk approved. Turn a rule off to see the count move.";
+  return matched;
+}
+$$(".aud-rule").forEach(function(cb){cb.addEventListener("change",renderAudience);});
+renderAudience();
+$("#agentListBtn").addEventListener("click",function(){
+  var l=$("#agentList");var open=l.style.display!=="none";l.style.display=open?"none":"";
+  $("#agentListBtn").textContent=open?"View agent list":"Hide agent list";
+});
+$("#lockAudienceBtn").addEventListener("click",function(){doneSteps.audience=true;toast("Audience locked at "+$("#matchCount").textContent+" merchants. Changes now need Risk re-approval.");});
+
+/* ---------- Delivery ---------- */
+var queue=3;
+function renderQueue(){$("#queueLabel").textContent=queue+" response"+(queue===1?"":"s")+" pending sync on agent devices";}
+$("#syncNowBtn").addEventListener("click",function(){
+  if(queue===0){toast("Queue is already empty, everything is synced.");return;}
+  queue=0;renderQueue();$("#monOffline").textContent="0";
+  $("#agentSyncNote").innerHTML="✓ Back online, all queued responses synced. Nothing was lost while offline.";
+  toast("Synced, offline queue is empty. Responses arrived complete with photos and GPS.");
+});
+$("#consentYes").addEventListener("click",function(){
+  $("#merchantPhoneBody").innerHTML='<p style="font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--teal-d);margin:0 0 6px">QUESTION 3 OF 8 · <span class="bn">প্রশ্ন ৩</span></p><p class="bn" style="font-size:19px;font-weight:700;margin:0 0 4px">সাধারণ দিনে আপনার গড় বিক্রি কত?</p><p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">Average sales on a normal day (BDT)</p><input type="number" value="8500" style="font-size:20px;padding:12px"><button class="big-btn yes bn" id="mNext" style="margin-top:12px">পরবর্তী · Next</button><p style="font-size:12.5px;color:var(--muted)">Consent recorded ✓ · Progress saves automatically after every answer.</p>';
+  $("#mNext").addEventListener("click",function(){toast("Merchant flow continues, 8 merchant questions, then done. Agent questions never appear here.");});
+});
+$("#consentNo").addEventListener("click",function(){
+  $("#merchantPhoneBody").innerHTML='<p class="bn" style="font-size:19px;font-weight:700;margin:0 0 6px">ধন্যবাদ!</p><p style="color:var(--muted)">No problem, the survey ends here. No answers were saved and no score was created. The merchant can change their mind any time from the app home.</p>';
+  toast("Consent declined, survey ended, nothing saved, no score created.");
+});
+$$(".agent-stock").forEach(function(c){c.addEventListener("click",function(){$$(".agent-stock").forEach(function(x){x.classList.remove("sel")});c.classList.add("sel");});});
+$$(".agent-busy").forEach(function(c){c.addEventListener("click",function(){$$(".agent-busy").forEach(function(x){x.classList.remove("sel")});c.classList.add("sel");});});
+$("#agentSaveBtn").addEventListener("click",function(){queue++;renderQueue();$("#monOffline").textContent=String(queue);toast("Visit saved offline on the agent's phone, queue is now "+queue+". It will sync when network returns.");});
+
+/* ---------- Review checklist ---------- */
+function renderChecks(){
+  var boxes=$$(".pub-check");var n=boxes.filter(function(b){return b.checked}).length;
+  boxes.forEach(function(b){b.closest(".check-item").classList.toggle("done",b.checked);});
+  $("#checkProgress").textContent=n+" of 4 checks done";
+  var btn=$("#goPublishBtn");
+  if(n===4){btn.disabled=false;btn.textContent="All checks done, go to Publish →";}
+  else{btn.disabled=true;btn.textContent="Publish is locked: "+(4-n)+" check"+(4-n===1?"":"s")+" remaining";}
+}
+$$(".pub-check").forEach(function(b){b.addEventListener("change",renderChecks);});
+renderChecks();
+$("#goPublishBtn").addEventListener("click",function(){doneSteps.review=true;go("publish");});
+$("#sendTestBtn").addEventListener("click",function(){toast("Test survey sent to the 5 pilot merchants in Mirpur. Watch for their completions before ticking check 1.");});
+$("#runScoreTestBtn").addEventListener("click",function(){toast("Scoring test passed, test response scored 78 (Ready), matching the hand calculation.");});
+
+/* ---------- Publish & monitor ---------- */
+var monTimer=null;
+$("#publishBtn").addEventListener("click",function(){
+  $("#prePublish").style.display="none";$("#postPublish").style.display="";
+  doneSteps.publish=true;
+  toast("Published! Push is sending to "+$("#successCount").textContent+"…");
+  var target=+($("#matchCount").textContent.replace(/,/g,""))||18420;
+  var resp=0,off=queue;
+  clearInterval(monTimer);
+  monTimer=setInterval(function(){
+    resp+=Math.floor(90+Math.random()*160);
+    if(resp>target*0.06){resp=Math.floor(target*0.06);}
+    $("#monResponses").textContent=resp.toLocaleString("en-US");
+    var pct=(resp/target*100);
+    $("#monPct").textContent=pct.toFixed(1)+"%";
+    $("#monMeter").style.width=Math.min(100,pct*4)+"%";
+    $("#monReady").textContent=Math.max(1,Math.round(resp*0.31)).toLocaleString("en-US");
+    if(off>0&&Math.random()>0.6){off--;$("#monOffline").textContent=String(off);queue=off;renderQueue();}
+    if(resp>=target*0.06)clearInterval(monTimer);
+  },900);
+});
+$("#pauseBtn").addEventListener("click",function(){
+  clearInterval(monTimer);
+  var b=$("#pauseBtn");var paused=b.textContent.indexOf("Resume")===0;
+  b.textContent=paused?"Pause survey":"Resume survey";
+  toast(paused?"Survey resumed, responses are coming in again.":"Survey paused, no new pushes will be sent. Collected responses are kept.");
+});
+$("#exportBtn").addEventListener("click",function(){toast("Export started, a CSV of responses so far will appear in the Risk workspace downloads.");});
+
+go("dashboard");
+})();
+</script>
+</body>
+</html>
